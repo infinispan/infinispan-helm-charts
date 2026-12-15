@@ -1,0 +1,57 @@
+name: Synchronize documentation to the website
+
+on:
+  push:
+    branches:
+      - '*'
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        persist-credentials: false
+
+    - uses: infinispan/docs-render-action@3a1c6ea2defb1b4b78b23afbe9319b3bcbcf3cef # v1
+      with:
+        docs_path: documentation/asciidoc/titles
+
+    - name: Clone infinispan.github.io
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      with:
+        repository: infinispan/infinispan.github.io
+        ref: master
+        path: infinispan.github.io
+        persist-credentials: false
+
+    - name: Copy Docs
+      run: |
+        if [ -f "infinispan.github.io/docs/helm-chart/${{ github.ref_name }}" ]; then
+          rm -f "infinispan.github.io/docs/helm-chart/${{ github.ref_name }}"
+        fi
+        mkdir -p "infinispan.github.io/docs/helm-chart/${{ github.ref_name }}"
+        cp documentation/asciidoc/titles/helm-chart.html "infinispan.github.io/docs/helm-chart/${{ github.ref_name }}/helm-chart.html"
+
+    - name: Commit files
+      run: |
+        cd infinispan.github.io
+        git config --global user.email "infinispan@infinispan.org"
+        git config --global user.name "Infinispan"
+        git add . --all
+        git diff-index --quiet HEAD || git commit -m "Synchronized Helm chart docs from ${{ github.ref }}"
+
+    - name: Push to the community site
+      uses: cpina/github-action-push-to-another-repository@55306faa4ed53b815ae49e564af8cfb359d32ae2 # v1
+      env:
+        API_TOKEN_GITHUB: ${{ secrets.API_TOKEN_GITHUB }}
+      with:
+        source-directory: 'infinispan.github.io'
+        destination-github-username: 'infinispan'
+        destination-repository-name: 'infinispan.github.io'
+        user-email: infinispan@infinispan.org
+        target-branch: master

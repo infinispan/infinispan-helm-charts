@@ -90,3 +90,23 @@ endif::downstream[]
 3. Include it from the relevant assembly in `documentation/asciidoc/stories/`; add a new assembly to `titles/stories.adoc` if needed.
 4. Put code and YAML examples in the matching `topics/<format>/` subdirectory and `include::` them.
 5. Write all product and platform names through attributes, and wrap build-specific text in `ifdef` conditionals.
+
+### Images
+- Format: PNG or JPG, minimum 660px wide at 110 dpi, maximum 300KB
+- Location: `topics/images/`
+- All images must have alt text for accessibility
+- Syntax: `image::filename.png[Alt text description]`
+
+## Terminology
+
+Key terms:
+- **Cache Manager** — two words, capitalized (use `CacheManager` only for the Java interface)
+- **Off-heap** — always hyphenated when used as an adjective
+- **Query** — use "query" not "search" for looking up information
+- **Reindex** — one word, no hyphen
+- **Add/Remove** — for container membership; **Create/Delete** — for building/destroying objects; **Clear** — delete all elements
+
+## Site Synchronization
+
+`.github/workflows/sync_docs.yaml` publishes the rendered documentation to the community website (infinispan.github.io) using [docs-render-action](https://github.com/infinispan/docs-render-action). That action renders with Ruby asciidoctor plus the `asciidoctor-diagram` and `asciidoctor-tabs` extensions, mirroring `make documentation`. When you change how docs are built (new extensions or tool versions), update both the Makefile target and that action so local rendering matches what is published.
+
