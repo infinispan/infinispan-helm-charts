@@ -2,7 +2,7 @@ deploy:
   infinispan:
     cacheContainer:
       transport:
-         urn:infinispan:server:16.2:securityRealm: >
+         urn:infinispan:server:16.3:securityRealm: >
           "cluster-transport" #<1>
     server:
       security:
